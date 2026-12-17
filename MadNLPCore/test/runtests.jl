@@ -1,4 +1,5 @@
 using Test, MadNLPCore, NLPModels
+using LinearAlgebra: BLAS
 
 include("hs15.jl")
 include("wachbieg.jl")
@@ -118,6 +119,26 @@ struct MyLDL end
         a = madnlp(nlp; linear_solver = LDLSolver, print_level = MadNLPCore.ERROR, feasibility_fallback = false)
         b = madnlp(nlp; linear_solver = LDLSolver, print_level = MadNLPCore.ERROR)
         @test a.iter == b.iter && a.objective == b.objective
+    end
+
+    @testset "Caller-managed BLAS threads" begin
+        options = (kkt_system = MadNLPCore.DenseKKTSystem, linear_solver = LapackCPUSolver, print_level = MadNLPCore.ERROR)
+        saved_threads = BLAS.get_num_threads()
+        saved_setting = MadNLPCore.blas_num_threads[]
+        try
+            MadNLPSolver(nlp; options..., blas_num_threads = 2)
+            caller_threads = BLAS.get_num_threads()  # The backend may cap the requested count.
+            MadNLPSolver(nlp; options..., caller_managed_blas = true)
+            @test BLAS.get_num_threads() == caller_threads
+            @test MadNLPCore.blas_num_threads[] == 2
+
+            MadNLPSolver(nlp; options...)
+            @test BLAS.get_num_threads() == 1
+            @test MadNLPCore.blas_num_threads[] == 1
+        finally
+            MadNLPCore.blas_num_threads[] = saved_setting
+            BLAS.set_num_threads(saved_threads)
+        end
     end
 
     @testset "Solve with LAPACK" begin

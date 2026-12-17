@@ -154,7 +154,7 @@ function build_solver(nlp::AbstractNLPModel{T,VT}, options::NamedTuple) where {T
     # generic options
     ipm_opt.disable_garbage_collector &&
         (GC.enable(false); @warn(logger,"Julia garbage collector is temporarily disabled"))
-    set_blas_num_threads(ipm_opt.blas_num_threads; permanent=true)
+    ipm_opt.caller_managed_blas || set_blas_num_threads(ipm_opt.blas_num_threads; permanent=true)
     @trace(logger,"Initializing variables.")
 
     ind_lb = cb.ind_lb

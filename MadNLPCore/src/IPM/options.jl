@@ -176,6 +176,7 @@ __General options__||
 rethrow\\_error                | true                 | rethrow any error encountered during the algorithm
 disable\\_garbage\\_collector  | false                | disable garbage collector in MadNLP
 blas\\_num\\_threads           | 1                    | number of threads to use in the BLAS backend
+caller\\_managed\\_blas        | `false`              | leave process-wide BLAS thread settings to the caller during solver construction, ignoring `blas_num_threads`
 iterator                       | `RichardsonIterator` | iterative refinement method used to solve the KKT system; `KrylovIterator` under `ShiftedPreset` where Krylov is loaded
 intermediate\\_callback        | `NoUserCallback()`   | intermediate callback called at each IPM iteration
 kkt\\_options                  | `Dict{Symbol,Any}()` | additional options passed to `create_kkt_system`
@@ -297,6 +298,7 @@ tau\\_min                      | 0.99                 | lower bound on fraction-
     rethrow_error::Bool = true
     disable_garbage_collector::Bool = false
     blas_num_threads::Int = 1
+    caller_managed_blas::Bool = false
     iterator::Type = RichardsonIterator
     intermediate_callback::AbstractUserCallback = NoUserCallback()
 
